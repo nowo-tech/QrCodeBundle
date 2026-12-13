@@ -16,6 +16,7 @@ use Doctrine\ORM\OptimisticLockException;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Doctrine\Persistence\ManagerRegistry;
+use Nowo\QrCodeBundle\Controller\QrCodeProfileAdminController;
 use Nowo\QrCodeBundle\Entity\QrCodeProfileConfig;
 use Nowo\QrCodeBundle\EventListener\QrCodeProfileConflictListener;
 use Nowo\QrCodeBundle\Persistence\QrCodeProfileWriteUnit;
@@ -55,9 +56,9 @@ use const PHP_VERSION_ID;
 #[Group('database')]
 final class QrCodeProfileConcurrencyDatabaseTest extends TestCase
 {
-    private const ADMIN_CONTROLLER = 'Nowo\\QrCodeBundle\\Controller\\QrCodeProfileAdminController::edit';
+    private const ADMIN_CONTROLLER = QrCodeProfileAdminController::class . '::edit';
 
-    private const IMPORT_CONTROLLER = 'Nowo\\QrCodeBundle\\Controller\\QrCodeProfileAdminController::importYaml';
+    private const IMPORT_CONTROLLER = QrCodeProfileAdminController::class . '::importYaml';
 
     private const YAML = [
         'compact' => ['size' => 200, 'margin' => 4, 'error_correction' => 'low', 'url_allowlist' => []],
