@@ -38,7 +38,7 @@ use Throwable;
 #[CoversClass(QrCodeProfileConflictListener::class)]
 final class QrCodeProfileConflictListenerTest extends TestCase
 {
-    private const ADMIN = 'Nowo\\QrCodeBundle\\Controller\\QrCodeProfileAdminController::importYaml';
+    private const ADMIN = QrCodeProfileAdminController::class . '::importYaml';
 
     /**
      * @return iterable<string, array{0: Throwable}>
