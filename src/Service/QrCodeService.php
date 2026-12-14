@@ -17,7 +17,8 @@ final readonly class QrCodeService implements QrCodeServiceInterface
 {
     /**
      * @param bool $urlAllowlistRequired `url_allowlist_required`: every profile used for URLs (YAML or database) must
-     *                                   have a non-empty allowlist, checked when the QR code is created
+     *                                   have a non-empty allowlist, checked when the QR code is created; since 1.16
+     *                                   URLs must also match the env ceiling ({@see ProfileResolver::urlAllowlistCeiling()})
      */
     public function __construct(
         private ProfileResolver $profileResolver,
@@ -47,6 +48,15 @@ final readonly class QrCodeService implements QrCodeServiceInterface
         // profiles are checked here.
         if ($this->urlAllowlistRequired && $resolved->urlAllowlist === []) {
             throw new InvalidQrUrlException('URL QR codes require a URL allowlist on this profile (url_allowlist_required).');
+        }
+        // 1.16 (audit ZJV-Q1, REQ-RUNTIME-004 rules 6 and 9): a database or provider profile may only narrow the
+        // env/YAML allow-list. The URL must match the env-only ceiling AND the resolved profile.
+        if ($this->urlAllowlistRequired || $this->profileResolver->hasUrlAllowlistCeiling()) {
+            $ceiling = $this->profileResolver->urlAllowlistCeiling($profile);
+            if ($ceiling === []) {
+                throw new InvalidQrUrlException('URL QR codes require a non-empty env URL allowlist ceiling for this profile (url_allowlist_required): set url_allowlist on the YAML profile, on the default profile, or url_allowlist_ceiling.');
+            }
+            (new QrUrlPolicy($ceiling))->assertAllowed($url);
         }
         $this->policyFor($resolved)->assertAllowed($url);
 

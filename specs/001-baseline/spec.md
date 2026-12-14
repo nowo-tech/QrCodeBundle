@@ -104,6 +104,7 @@ As an operator, I manage QR profiles at `/admin/qr-code-profiles` so YAML defaul
 - **FR-SEC-002**: Allowlist host patterns MUST use exact/subdomain matching (not raw host substring).
 - **FR-SEC-003**: `InvalidQrUrlException` MUST be thrown when a URL is rejected via `assertAllowed`.
 - **FR-SEC-004**: Admin routes MUST be gated by `QrCodeAccessCheckerInterface` (`access_roles`, custom checker, or demo-only allow-all).
+- **FR-SEC-005** (1.16, audit ZJV-Q1, REQ-RUNTIME-004 rules 6 and 9): when `url_allowlist_required` is true or the env-only `url_allowlist_ceiling` is set, `QrCodeService::createDataUriForUrl()` (and so `qr_code_for_url` and `NowoQrCode`) MUST accept a URL only when it matches both the env ceiling (`url_allowlist_ceiling`, else the YAML `url_allowlist` of the requested profile name, else of `default_profile`) and the resolved profile's `url_allowlist`; a database or provider profile can only narrow it, and an empty ceiling with the allow-list required MUST fail closed. Without either key the behaviour is unchanged.
 
 ### Entity & database (optional)
 

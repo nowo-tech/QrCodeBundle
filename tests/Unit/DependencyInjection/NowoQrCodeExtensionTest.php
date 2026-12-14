@@ -46,6 +46,8 @@ final class NowoQrCodeExtensionTest extends TestCase
         $this->assertSame('high', $container->getParameter('nowo_qr_code.error_correction'));
         $this->assertSame([], $container->getParameter('nowo_qr_code.url_allowlist'));
         $this->assertFalse($container->getParameter('nowo_qr_code.url_allowlist_required'));
+        $this->assertSame([], $container->getParameter('nowo_qr_code.url_allowlist_ceiling'));
+        $this->assertSame('%nowo_qr_code.url_allowlist_ceiling%', $container->getDefinition(ProfileResolver::class)->getArgument('$urlAllowlistCeiling'));
         $this->assertNull($container->getParameter('nowo_qr_code.web_ui.layout_template'));
         $this->assertSame([], $container->getParameter('nowo_qr_code.web_ui.templates'));
         $this->assertNull($container->getParameter('nowo_qr_code.web_ui.css_framework'));

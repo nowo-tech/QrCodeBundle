@@ -25,7 +25,7 @@ This file proves that **every production source artifact** under `src/` is refer
 | Source file | Spec section | Requirement IDs |
 | --- | --- | --- |
 | `Config/QrCodeProfile.php` | Resolved profile DTO | FR-CFG-001 |
-| `Config/ProfileResolver.php` | Profile name resolution | FR-CFG-001, FR-CFG-003, FR-WRK-001 |
+| `Config/ProfileResolver.php` | Profile name resolution; env URL allow-list ceiling (1.16) | FR-CFG-001, FR-CFG-003, FR-WRK-001, FR-SEC-005 |
 | `Config/QrCodeProfileProviderInterface.php` | Port: named profile source overriding YAML `profiles` (1.13) | FR-CFG-004 |
 | `Config/DoctrineQrCodeProfileProvider.php` | Profile source over `QrCodeProfileConfig` rows, no identity map | FR-CFG-004, FR-DB-002, FR-WRK-001 |
 
@@ -36,7 +36,7 @@ This file proves that **every production source artifact** under `src/` is refer
 | `Enum/QrErrorCorrection.php` | Error-correction enum | FR-QR-002 |
 | `Enum/CssFramework.php` | Deprecated `web_ui.css_framework` values | FR-ADM-001 |
 | `QrCode/QrCodeDataUriRenderer.php` | PNG data URI renderer | FR-QR-001, FR-QR-002 |
-| `Service/QrCodeService.php` | Public API | FR-SVC-001 |
+| `Service/QrCodeService.php` | Public API; ceiling AND profile URL check (1.16) | FR-SVC-001, FR-SEC-005 |
 | `Service/QrCodeServiceInterface.php` | Port: PNG data URI rendering, aliased to `QrCodeService` (1.14) | FR-SVC-002 |
 
 ## Security & URL policy

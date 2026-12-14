@@ -3,6 +3,7 @@
 ## Table of contents
 
 - [Unreleased](#unreleased)
+- [To 1.16.0](#to-1160)
 - [To 1.15.1](#to-1151)
 - [To 1.15.0](#to-1150)
 - [To 1.14.0](#to-1140)
@@ -54,6 +55,32 @@
 - [[1.0.0] - 2026-07-30](#100---2026-07-30)
 
 ## Unreleased
+
+## To 1.16.0
+
+From **1.15.1**:
+
+```bash
+composer update nowo-tech/qr-code-bundle
+```
+
+Security fix (audit ZJV-Q1): database profiles (`use_database_config`) and `profile_provider` profiles can no longer
+widen the env/YAML URL allow-list. Nothing changes unless `url_allowlist_required` is `true` (the Flex recipe sets it
+under `when@prod`) or you set the new `url_allowlist_ceiling`. Then every URL QR code must match **both** the env
+ceiling and the resolved profile's `url_allowlist`:
+
+1. **Ceiling.** It is `url_allowlist_ceiling` when set; else the YAML `url_allowlist` of the profile with the same
+   name; else (names only the database or the provider knows) the YAML `url_allowlist` of `default_profile`.
+2. **Check your stored profiles.** A row or provider profile whose hosts lie outside that ceiling now refuses those URLs
+   (`InvalidQrUrlException`). Add the hosts to the YAML profile of the same name, or list them in
+   `url_allowlist_ceiling`.
+3. **Empty YAML allow-lists.** With `url_allowlist_required: true`, a profile whose ceiling is empty (its YAML profile has
+   `url_allowlist: []` and no `url_allowlist_ceiling` is set) now fails closed for URL QR codes, even when the database
+   row has patterns. Give the YAML profile an allow-list, or set `url_allowlist_ceiling`.
+4. **Hosts without `url_allowlist_required`** can opt in by setting `url_allowlist_ceiling` alone.
+
+`ProfileResolver` takes a new optional last constructor argument `$urlAllowlistCeiling` (default `[]`); code that builds
+it by hand keeps working. `createDataUri()` (arbitrary content, no URL policy) is unchanged.
 
 ## To 1.15.1
 

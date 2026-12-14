@@ -12,6 +12,8 @@ Root key: `nowo_qr_code`.
   - [Flat legacy config (BC)](#flat-legacy-config-bc)
 - [`error_correction`](#error_correction)
 - [`url_allowlist`](#url_allowlist)
+  - [Env ceiling for database and provider profiles (1.16)](#env-ceiling-for-database-and-provider-profiles-116)
+- [Runtime settings (REQ-RUNTIME-004)](#runtime-settings-req-runtime-004)
 - [Container parameters](#container-parameters)
 - [Twig template overrides (REQ-TWIG-001)](#twig-template-overrides-req-twig-001)
 
@@ -42,7 +44,7 @@ nowo_qr_code:
 
 ## Database overrides (optional)
 
-Disabled by default. When enabled, Doctrine rows in `qr_code_profile` override YAML **by profile name** (full replace for that name). New DB-only names are also valid at runtime.
+Disabled by default. When enabled, Doctrine rows in `qr_code_profile` override YAML **by profile name** (replace for that name). New DB-only names are also valid at runtime. Since 1.16 a row's `url_allowlist` can only **narrow within the env ceiling** when `url_allowlist_required` is `true` or `url_allowlist_ceiling` is set (see [Env ceiling](#env-ceiling-for-database-and-provider-profiles-116)).
 
 ```yaml
 nowo_qr_code:
@@ -100,8 +102,8 @@ security:
 | --- | --- |
 | Flag off | YAML only (table unused) |
 | Flag on, no DB row for name | YAML profile |
-| Flag on, DB row with same name | **DB wins** (full replace) |
-| Flag on, DB-only name | DB profile |
+| Flag on, DB row with same name | **DB wins** (replace; since 1.16 its `url_allowlist` narrows within the env ceiling when the ceiling is enforced) |
+| Flag on, DB-only name | DB profile (ceiling: the YAML `default_profile` allow-list) |
 
 ### Profiles from your own service (1.13)
 
@@ -224,6 +226,73 @@ submitted: they must compile and may not nest quantifiers (catastrophic backtrac
 Only `http` and `https` schemes are accepted. Schemes such as `javascript:` and `data:` are always rejected.
 
 `url_allowlist_required` (default `false`): when `true` (Flex recipe `when@prod`), compilation fails if the **default** profile allowlist is empty or only the Flex placeholder `example.com` / `www.example.com`. Set real hosts before deploying.
+
+### Env ceiling for database and provider profiles (1.16)
+
+Database rows (`use_database_config`) and `profile_provider` profiles carry their own `url_allowlist`. Before 1.16 it
+**fully replaced** the YAML allow-list of the same name, so a QR-profile admin could store `com`, `#.#` or
+`url#^https?://#` and allow any host (audit ZJV-Q1). Since 1.16 the env/YAML allow-list is a **ceiling**: a database or
+provider profile can only **narrow within it**.
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `url_allowlist_ceiling` | list of patterns | `[]` | Env-only. Patterns every QR URL must also match, whatever the database or the provider says. Same syntax as `url_allowlist`. Empty = the YAML `url_allowlist` of the profile with the same name, else the one of `default_profile` (for names only the database or the provider knows). |
+
+The ceiling is enforced when `url_allowlist_required` is `true` **or** `url_allowlist_ceiling` is not empty. Then
+`createDataUriForUrl()`, the `qr_code_for_url` Twig helper and the `NowoQrCode` component accept a URL only when it
+matches **both** `QrUrlPolicy(ceiling)` **and** `QrUrlPolicy(resolved profile url_allowlist)` (an AND check):
+
+- a catch-all row (`#.#`, a bare TLD such as `com`, `url#^https?://#`) is capped by the ceiling;
+- a narrower row (`shop.example.com` under a `example.com` ceiling) works and is the only effect a row can have;
+- with `url_allowlist_required: true` and an **empty ceiling** (the YAML profile of that name has no allow-list, no
+  `url_allowlist_ceiling`), every URL QR code of that profile fails closed with `InvalidQrUrlException`.
+
+The ceiling is looked up by the **requested** profile name, never by the name a row or a provider returns, and is never
+read from the database. With neither `url_allowlist_required` nor `url_allowlist_ceiling` (the default), behaviour is
+unchanged: the database or provider profile replaces the YAML one.
+
+```yaml
+when@prod:
+    nowo_qr_code:
+        url_allowlist_required: true
+        url_allowlist_ceiling: ['example.com', 'cdn.example.org']   # optional; else the YAML profile allow-lists
+```
+
+## Runtime settings (REQ-RUNTIME-004)
+
+Every key of `nowo_qr_code`, classified per REQ-RUNTIME-004 rule 6. No key is read from
+`.env` at compile time with a `%env()%` decision. The bundle needs no new provider port: the only values worth editing
+at runtime are the **profiles**, and they already have one — `QrCodeProfileProviderInterface`, served by the bundle's
+Doctrine table (`use_database_config`) or by a host service (`profile_provider`). Both are read on every render (no
+memo, FrankenPHP worker safe) and every value they return is clamped by the bundle (`size` 64–1024, `margin` 0–64,
+`error_correction` enum, `url_allowlist` patterns validated and capped by the env ceiling).
+
+| Key | Type | Default | Secret | Env-only | Why |
+| --- | --- | --- | --- | --- | --- |
+| `profiles.<name>.size` | int | `300` | no | no (profile store) | DB-capable through the profile store; clamped 64–1024 |
+| `profiles.<name>.margin` | int | `10` | no | no (profile store) | DB-capable through the profile store; clamped 0–64 |
+| `profiles.<name>.error_correction` | enum | `high` | no | no (profile store) | DB-capable through the profile store; enum-checked |
+| `profiles.<name>.url_allowlist` | list | `[]` | no | **yes (security control)** | The YAML value is the env ceiling; a profile-store value can only narrow within it (since 1.16) |
+| `url_allowlist_required` | bool | `false` | no | **yes (security control)** | Fails closed on an empty allow-list or ceiling |
+| `url_allowlist_ceiling` | list | `[]` | no | **yes (security control)** | Since 1.16; caps every database / provider allow-list |
+| `default_profile` | string | `default` | no | yes (compile time) | Validated against `profiles` when the container is built |
+| `profile_provider` | service id | `null` | no | yes (bootstrap) | Wires a service |
+| `use_database_config` | bool | `false` | no | yes (bootstrap) | Decides whether the table, the mapping and the admin routes exist |
+| `doctrine.table_prefix` | string | `''` | no | yes (bootstrap) | Table name / mapping, needed before the database |
+| `doctrine.entity_manager` | string | `null` | no | yes (bootstrap) | Mapping and wiring |
+| `security.access_roles` | list | `[ROLE_ADMIN]` | no | **yes (security control)** | Who may edit the profiles |
+| `security.access_checker` | service id | `null` | no | **yes (security control)** | Wires a service |
+| `security.allow_unauthenticated` | bool | `false` | no | **yes (security control)** | Opens the admin |
+| `web_ui.layout_template` | string | `null` | no | yes (compile time) | Template wiring |
+| `web_ui.templates` | map | `{}` | no | yes (compile time) | Template wiring, validated at build |
+| `web_ui.css_framework` | enum | `null` | no | yes (compile time) | Deprecated, copied into UiKit at build |
+| `web_ui.list_page_size` | int | `50` | no | yes (compile time) | Admin UI tuning, no operational need to change it at runtime |
+| `conflict_response.status` | int | `null` | no | yes (compile time) | Error-handling wiring shared with transaction-doctrine |
+| `conflict_response.retry_after` | int | `null` | no | yes (compile time) | Same |
+| `conflict_response.commit_tracking` | enum | `bundle` | no | yes (bootstrap) | Decides which DBAL middleware is registered |
+
+The bundle owns no secret and calls no outbound URL (rules 7 and 8 do not apply). The URL allow-list is a security
+control (rule 6): its env/YAML value can never be widened from the database or a provider (rule 9, fail closed).
 
 ## Container parameters
 
