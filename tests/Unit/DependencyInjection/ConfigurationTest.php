@@ -197,6 +197,21 @@ final class ConfigurationTest extends TestCase
         $this->assertTrue($config['url_allowlist_required']);
     }
 
+    public function testUrlAllowlistCeilingDefaultsToEmptyAndAcceptsPatterns(): void
+    {
+        self::assertSame([], $this->processor->processConfiguration($this->configuration, [])['url_allowlist_ceiling']);
+
+        $config = $this->processor->processConfiguration($this->configuration, [['url_allowlist_ceiling' => ['example.com', '#^cdn\\.example\\.org$#']]]);
+        self::assertSame(['example.com', '#^cdn\\.example\\.org$#'], $config['url_allowlist_ceiling']);
+    }
+
+    public function testUrlAllowlistCeilingRejectsInvalidPatterns(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->processor->processConfiguration($this->configuration, [['url_allowlist_ceiling' => ['url#evil#']]]);
+    }
+
     public function testUnknownDefaultProfileIsRejected(): void
     {
         $this->expectException(InvalidConfigurationException::class);

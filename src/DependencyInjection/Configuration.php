@@ -65,14 +65,31 @@ final class Configuration implements ConfigurationInterface
             ->children()
                 ->booleanNode('url_allowlist_required')
                     ->defaultFalse()
-                    ->info('When true, container compilation fails if the default profile url_allowlist is empty (production hardening).')
+                    ->info('When true, container compilation fails if the default profile url_allowlist is empty (production hardening). Since 1.16 every URL must also match the env ceiling (url_allowlist_ceiling, else the YAML url_allowlist of the same profile name, else of the default profile); an empty ceiling fails closed. Env-only security control (REQ-RUNTIME-004).')
+                ->end()
+                ->arrayNode('url_allowlist_ceiling')
+                    ->info('Since 1.16 (env-only security control, REQ-RUNTIME-004): URL patterns every QR URL must also match, whatever the database or the profile_provider says; database and provider profiles can only narrow within it. Empty (default) = the YAML url_allowlist of the profile with the same name, else of the default profile. Enforced when url_allowlist_required is true or this list is set. Same pattern syntax as url_allowlist.')
+                    ->defaultValue([])
+                    ->scalarPrototype()->end()
+                    ->validate()
+                        ->always(static function (array $patterns): array {
+                            foreach ($patterns as $pattern) {
+                                $error = is_string($pattern) ? UrlAllowlistPattern::validate($pattern) : null;
+                                if ($error !== null) {
+                                    throw new InvalidConfigurationException($error);
+                                }
+                            }
+
+                            return $patterns;
+                        })
+                    ->end()
                 ->end()
                 ->scalarNode('profile_provider')
-                    ->info('Service id of your Nowo\\QrCodeBundle\\Config\\QrCodeProfileProviderInterface (1.13): its profiles override the YAML ones, without Doctrine. Exclusive with use_database_config.')
+                    ->info('Service id of your Nowo\\QrCodeBundle\\Config\\QrCodeProfileProviderInterface (1.13): its profiles override the YAML ones, without Doctrine; since 1.16 their url_allowlist narrows within the env ceiling (url_allowlist_ceiling). Exclusive with use_database_config.')
                     ->defaultNull()
                 ->end()
                 ->booleanNode('use_database_config')
-                    ->info('When true, Doctrine rows with the same profile name fully override YAML profiles; enables admin CRUD and requires doctrine/orm')
+                    ->info('When true, Doctrine rows with the same profile name override YAML profiles (since 1.16 their url_allowlist narrows within the env ceiling, url_allowlist_ceiling); enables admin CRUD and requires doctrine/orm')
                     ->defaultFalse()
                 ->end()
                 ->arrayNode('doctrine')
@@ -184,7 +201,7 @@ final class Configuration implements ConfigurationInterface
                     ->cannotBeEmpty()
                 ->end()
                 ->arrayNode('profiles')
-                    ->info('Named QR rendering profiles (YAML baseline; overridden by DB when names match)')
+                    ->info('Named QR rendering profiles (YAML baseline; overridden by DB when names match, whose url_allowlist can only narrow within the env ceiling since 1.16)')
                     ->requiresAtLeastOneElement()
                     ->useAttributeAsKey('name')
                     ->arrayPrototype()

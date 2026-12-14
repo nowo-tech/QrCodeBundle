@@ -22,6 +22,7 @@ Report vulnerabilities privately via [GitHub Security Advisories](https://github
 |------|------------|
 | Phishing / unsafe QR payloads | `QrUrlPolicy` accepts only `http`/`https` and rejects `javascript:`, `data:`, and other schemes. |
 | Host allowlist bypass | Host patterns match exact host or subdomains only (not raw substrings). Path patterns (`host/path`) parse the URL and match host + path prefix (never a raw substring of the URL, so `https://evil.tld/?r=good.com/path` does not match `good.com/path`). Regex patterns `#…#` are PCRE on the parsed host only; full-URL regexes need the explicit, anchored `url#^…#` form (since 1.11.0). Before matching, URLs whose authority browsers and `parse_url()` read differently are rejected: backslashes, control characters, whitespace, userinfo, percent-encoded / Unicode hosts (since 1.9.0). |
+| Allow-list widened from the database or a provider | Since 1.16 (audit ZJV-Q1, REQ-RUNTIME-004 rules 6 and 9) the env/YAML allow-list is a ceiling: with `url_allowlist_required: true` or `url_allowlist_ceiling` set, every URL must match the ceiling **and** the resolved profile, so a QR-profile admin or a `profile_provider` can only narrow it (`#.#`, `com`, `url#^https?://#` no longer open every host). An empty ceiling with the allow-list required fails closed. The ceiling is env-only and keyed on the requested profile name. Without either key the 1.15 behaviour (the database / provider profile replaces the YAML one) is kept for BC; set one of them in production. |
 | Empty allowlist | Any http(s) URL may be encoded — treat QR content as **host-controlled**; do not pass untrusted end-user URLs without an allowlist. Flex `when@prod` sets `url_allowlist_required: true` so an empty or `example.com` placeholder fail compilation (since 1.4.6). |
 | Twig / XSS | Helpers emit data-URI strings; escape surrounding HTML as usual (`attr`/`html` contexts). |
 | Resource abuse | Bound `size`/`margin` in config; rate-limit generation if exposed to anonymous users. |
@@ -46,7 +47,7 @@ Before tagging a release, run `composer audit` (and address Critical/High findin
 | PHP API | `QrCodeService`, `QrCodeDataUriRenderer`, `QrUrlPolicy` |
 | Twig | `qr_code_data_uri`, `qr_code_for_url` |
 | HTTP / admin UI | Admin CRUD at `/admin/qr-code-profiles` (index, new, edit, delete, import YAML) when `use_database_config` profiles are enabled: role-gated by `security.access_roles` / `access_checker` (empty list denies everyone), CSRF-protected Symfony forms, paginated list (`web_ui.list_page_size`). No public QR endpoint. |
-| Config | `nowo_qr_code.*` (size, margin, error_correction, url_allowlist) |
+| Config | `nowo_qr_code.*` (size, margin, error_correction, url_allowlist). Env-only security controls (never from the database): `url_allowlist_required`, `url_allowlist_ceiling`, the YAML `url_allowlist` (the ceiling), `security.*`. See [CONFIGURATION](CONFIGURATION.md#runtime-settings-req-runtime-004). |
 
 ## Residual risk
 

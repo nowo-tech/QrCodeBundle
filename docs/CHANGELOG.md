@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Table of contents
 
 - [[Unreleased]](#unreleased)
+  - [Security](#security-0)
+  - [Added](#added-0)
+  - [Documentation](#documentation-0)
 - [[1.15.1] - 2026-12-13](#1151---2026-12-13)
   - [Changed](#changed)
 - [[1.15.0] - 2026-11-19](#1150---2026-11-19)
@@ -106,6 +109,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - [Added](#added-11)
 
 ## [Unreleased]
+
+<a id="security-0"></a>
+### Security
+
+- **DB/provider profiles can no longer widen the env allowlist** (audit ZJV-Q1, Low; REQ-RUNTIME-004 rules 6 and 9).
+  A database profile (`use_database_config`) or a `profile_provider` profile replaced the YAML `url_allowlist` of the
+  same name, and `url_allowlist_required` only checked the YAML default profile at compile time and a non-empty list at
+  render time. A QR-profile admin (`security.access_roles`) could store `com`, `#.#` or `url#^https?://#` and allow any
+  host. When `url_allowlist_required` is `true` or `url_allowlist_ceiling` is set, `createDataUriForUrl()`, the
+  `qr_code_for_url` Twig helper and the `NowoQrCode` component now check every URL against the env ceiling **and** the
+  resolved profile: a database or provider profile can only narrow the allow-list. With the allow-list required and an
+  empty ceiling, URL QR codes of that profile fail closed. The default (neither key set) is unchanged.
+
+<a id="added-0"></a>
+### Added
+
+- `url_allowlist_ceiling` (env-only list, default `[]`): the URL patterns every QR URL must also match. Empty = the
+  YAML `url_allowlist` of the profile with the same name, else of `default_profile`.
+- `ProfileResolver::urlAllowlistCeiling()` and `ProfileResolver::hasUrlAllowlistCeiling()`; `ProfileResolver` takes an
+  optional `$urlAllowlistCeiling` constructor argument (last, default `[]`).
+
+<a id="documentation-0"></a>
+### Documentation
+
+- CONFIGURATION: "Env ceiling for database and provider profiles" and the "Runtime settings (REQ-RUNTIME-004)" table
+  (every key, env-only security controls marked; the profile store is the runtime source for the profiles). The
+  configuration info texts say "narrow within the env ceiling" instead of "fully override".
+- UPGRADING "To 1.16.0" and SECURITY.
 
 ## [1.15.1] - 2026-12-13
 
