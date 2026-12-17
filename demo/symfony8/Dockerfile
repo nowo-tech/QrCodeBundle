@@ -4,7 +4,7 @@ FROM dunglas/frankenphp:1-php8.5-alpine
 
 RUN apk add --no-cache git unzip bash
 # gd is required by endroid/qr-code PNG rendering
-RUN install-php-extensions intl zip gd
+RUN install-php-extensions intl zip gd pdo_mysql
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 RUN git config --global --add safe.directory /app && \

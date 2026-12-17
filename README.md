@@ -82,7 +82,7 @@ $safeUri = $qrCodeService->createDataUriForUrl('https://example.com/path', 'comp
 ```bash
 make -C demo/symfony8 up
 # http://localhost:8012/demo
-# http://localhost:8012/admin/qr-code-profiles (dev: database profiles on SQLite, seeded)
+# http://localhost:8012/admin/qr-code-profiles (dev: database profiles on MySQL, seeded)
 ```
 
 See [docs/DEMO-FRANKENPHP.md](docs/DEMO-FRANKENPHP.md) (`FRANKENPHP_MODE=worker` default; PHP **8.5** + **gd**).
@@ -94,7 +94,6 @@ The screenshots at the top come from this demo. Refresh them with `make -C demo/
 - [Installation](docs/INSTALLATION.md)
 - [Configuration](docs/CONFIGURATION.md)
 - [Usage](docs/USAGE.md)
-- [Templates (UiKit page contract)](docs/TEMPLATES.md)
 - [Contributing](docs/CONTRIBUTING.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Changelog](docs/CHANGELOG.md)
@@ -111,6 +110,7 @@ The screenshots at the top come from this demo. Refresh them with `make -C demo/
 - [FrankenPHP demos](docs/DEMO-FRANKENPHP.md)
 - [FrankenPHP worker audit](docs/FRANKENPHP-WORKER-AUDIT.md)
 - [Concurrency (REQ-RUNTIME-003)](docs/CONCURRENCY.md)
+- [Templates (UiKit page contract)](docs/TEMPLATES.md)
 - [GitHub CI](docs/GITHUB_CI.md)
 
 ## Tests and coverage

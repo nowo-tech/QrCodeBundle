@@ -12,12 +12,8 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
-use function dirname;
-use function is_dir;
-use function mkdir;
-
 /**
- * Demo only: creates the SQLite schema of the QR profile table (when missing) and seeds realistic profiles once, so
+ * Demo only: creates the MySQL schema of the QR profile table (when missing) and seeds realistic profiles once, so
  * the admin (/admin/qr-code-profiles) and the database overrides have data. Idempotent; run by the entrypoint.
  */
 #[AsCommand(name: 'app:demo:setup', description: 'Create the demo QR profile table and seed it (idempotent).')]
@@ -40,12 +36,6 @@ final class DemoSetupCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $connection = $this->entityManager->getConnection();
-        $params     = $connection->getParams();
-        if (isset($params['path']) && !is_dir(dirname($params['path']))) {
-            mkdir(dirname($params['path']), 0o777, true);
-        }
-
         $metadata = [$this->entityManager->getClassMetadata(QrCodeProfileConfig::class)];
         (new SchemaTool($this->entityManager))->updateSchema($metadata);
 
