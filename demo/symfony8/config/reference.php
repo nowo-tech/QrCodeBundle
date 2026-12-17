@@ -159,7 +159,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     default_doctrine_dbal_provider?: scalar|Param|null, // Default: "database_connection"
  *     default_pdo_provider?: scalar|Param|null, // Default: null
  *     default_mongodb_provider?: scalar|Param|null, // Default: "mongodb://localhost/app"
- *     pools?: array<string, array{ // Default: []
+ *     pools?: array<array{ // Default: []
  *         adapters?: Param|string|list<scalar|Param|null>,
  *         tags?: scalar|Param|null, // Resolved at compile time // Default: null
  *         public?: bool|Param, // Resolved at compile time // Default: false
@@ -179,7 +179,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     json_manifest_path?: scalar|Param|null, // Default: null
  *     base_path?: scalar|Param|null, // Default: ""
  *     base_urls?: Param|string|list<scalar|Param|null>,
- *     packages?: array<string, array{ // Default: []
+ *     packages?: array<array{ // Default: []
  *         strict_mode?: bool|Param, // Throw an exception if an entry is missing from the manifest.json. // Resolved at compile time // Default: false
  *         version_strategy?: scalar|Param|null, // Resolved at compile time // Default: null
  *         version?: scalar|Param|null,
@@ -204,7 +204,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     disable_translation?: bool|Param, // Resolved at compile time // Default: false
  *     property_metadata_existence_check?: bool|Param, // When enabled, validateProperty() and validatePropertyValue() throw an exception if no metadata is found for the given property. // Resolved at compile time // Default: false
- *     auto_mapping?: array<string, array{ // Default: []
+ *     auto_mapping?: array<array{ // Default: []
  *         services?: list<scalar|Param|null>,
  *     }>,
  * }
@@ -224,21 +224,22 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         parse_html?: bool|Param, // Default: false
  *         localizable_html_attributes?: list<scalar|Param|null>,
  *     },
- *     providers?: array<string, array{ // Default: []
+ *     providers?: array<array{ // Default: []
  *         dsn?: scalar|Param|null,
- *         domains?: array<string, scalar|Param|null>,
+ *         domains?: array<scalar|Param|null>,
  *         locales?: list<scalar|Param|null>,
  *     }>,
- *     globals?: array<string, Param|string|array{ // Default: []
+ *     globals?: array<Param|int|string|array{ // Default: []
  *         value?: mixed,
  *         message?: string|Param,
- *         parameters?: array<string, scalar|Param|null>,
+ *         parameters?: array<scalar|Param|null>,
  *         domain?: string|Param,
+ *         ...<string, mixed>
  *     }>,
  * }
  * @psalm-type TypeInfoConfig = bool|array{
  *     enabled?: bool|Param, // Resolved at compile time // Default: true
- *     aliases?: array<string, scalar|Param|null>,
+ *     aliases?: array<scalar|Param|null>,
  * }
  * @psalm-type PropertyAccessConfig = bool|array{ // Property access configuration
  *     enabled?: bool|Param, // Resolved at compile time // Default: true
@@ -281,7 +282,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             enabled?: scalar|Param|null, // Resolved at compile time // Default: null
  *             token_id?: scalar|Param|null, // Default: null
  *             field_name?: scalar|Param|null, // Default: "_token"
- *             field_attr?: array<string, scalar|Param|null>,
+ *             field_attr?: array<scalar|Param|null>,
  *         },
  *     },
  *     http_cache?: bool|array{ // HTTP cache configuration
@@ -312,7 +313,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     uri_signer?: array{ // URI signer configuration
  *         secret?: Param|string|list<scalar|Param|null>,
- *         expiration?: int|Param, // Default expiration of signed URIs, in seconds. // Default: null
+ *         expiration?: int|Param|null, // Default expiration of signed URIs, in seconds. // Default: null
  *     },
  *     profiler?: bool|array{ // Profiler configuration
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
@@ -321,7 +322,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         only_exceptions?: bool|Param, // Default: false
  *         only_main_requests?: bool|Param, // Default: false
  *         excluded_paths?: Param|string|list<scalar|Param|null>,
- *         excluded_http_codes?: Param|int|string|list<Param|string|list<scalar|Param|null>>,
+ *         excluded_http_codes?: Param|int|string|array<Param|bool|string|list<scalar|Param|null>>,
  *         dsn?: scalar|Param|null, // Resolved at compile time // Default: "file:%kernel.cache_dir%/profiler"
  *         collect_serializer_data?: true|Param, // Deprecated: Setting the "framework.profiler.collect_serializer_data.collect_serializer_data" configuration option is deprecated. It will be removed in version 9.0. // Default: true
  *     },
@@ -371,7 +372,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     request?: bool|array{ // Request configuration
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         formats?: array<string, Param|string|list<scalar|Param|null>>,
+ *         formats?: array<Param|string|list<scalar|Param|null>>,
  *         serializer?: scalar|Param|null, // Service id of the serializer that maps request payloads and query strings to controller arguments with #[MapRequestPayload] and #[MapQueryString], e.g. "serializer.api" for the named serializer "api". // Resolved at compile time // Default: null
  *     },
  *     response?: array{ // Response configuration
@@ -381,7 +382,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         log?: mixed, // Use the application logger instead of the PHP logger for logging PHP errors. // Resolved at compile time // Default: true
  *         throw?: bool|Param|null, // Throw PHP errors as \ErrorException instances. Enabled by default when debug is enabled. // Resolved at compile time // Default: null
  *     },
- *     exceptions?: array<string, array{ // Default: []
+ *     exceptions?: array<array{ // Default: []
  *         log_level?: scalar|Param|null, // The level of log message. Null to let Symfony decide. // Default: null
  *         status_code?: scalar|Param|null, // The status code of the response. Null or 0 to let Symfony decide. // Default: null
  *         log_channel?: scalar|Param|null, // The channel of log message. Null to let Symfony decide. // Resolved at compile time // Default: null
@@ -396,7 +397,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  * }
  * @psalm-type TwigConfig = array{
  *     form_themes?: list<scalar|Param|null>,
- *     globals?: array<string, array{ // Default: []
+ *     globals?: array<array{ // Default: []
  *         id?: scalar|Param|null, // Resolved at compile time
  *         type?: scalar|Param|null, // Resolved at compile time
  *         value?: mixed,
@@ -412,7 +413,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     optimizations?: int|Param,
  *     default_path?: scalar|Param|null, // The default path used to load templates. // Resolved at compile time // Default: "%kernel.project_dir%/templates"
  *     file_name_pattern?: Param|string|list<scalar|Param|null>,
- *     paths?: array<string, mixed>,
+ *     paths?: array<mixed>,
  *     date?: array{ // The default format options used by the date filter.
  *         format?: scalar|Param|null, // Default: "F j, Y H:i"
  *         interval_format?: scalar|Param|null, // Default: "%d days"
@@ -475,7 +476,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  * }
  * @psalm-type TwigComponentConfig = array{
- *     defaults?: array<string, Param|string|array{ // Default: []
+ *     defaults?: array<Param|string|array{ // Default: []
  *         template_directory?: scalar|Param|null, // Default: "components"
  *         name_prefix?: scalar|Param|null, // Default: ""
  *     }>,
@@ -501,9 +502,10 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     excluded_ajax_paths?: scalar|Param|null, // Default: "^/((index|app(_[\\w]+)?)\\.php/)?_wdt"
  * }
  * @psalm-type NowoQrCodeConfig = array{
- *     url_allowlist_required?: bool|Param, // When true, container compilation fails if the default profile url_allowlist is empty (production hardening). // Default: false
- *     profile_provider?: scalar|Param|null, // Service id of your Nowo\QrCodeBundle\Config\QrCodeProfileProviderInterface (1.13): its profiles override the YAML ones, without Doctrine. Exclusive with use_database_config. // Default: null
- *     use_database_config?: bool|Param, // When true, Doctrine rows with the same profile name fully override YAML profiles; enables admin CRUD and requires doctrine/orm // Default: false
+ *     url_allowlist_required?: bool|Param, // When true, container compilation fails if the default profile url_allowlist is empty (production hardening). Since 1.16 every URL must also match the env ceiling (url_allowlist_ceiling, else the YAML url_allowlist of the same profile name, else of the default profile); an empty ceiling fails closed. Env-only security control (REQ-RUNTIME-004). // Default: false
+ *     url_allowlist_ceiling?: list<scalar|Param|null>,
+ *     profile_provider?: scalar|Param|null, // Service id of your Nowo\QrCodeBundle\Config\QrCodeProfileProviderInterface (1.13): its profiles override the YAML ones, without Doctrine; since 1.16 their url_allowlist narrows within the env ceiling (url_allowlist_ceiling). Exclusive with use_database_config. // Default: null
+ *     use_database_config?: bool|Param, // When true, Doctrine rows with the same profile name override YAML profiles (since 1.16 their url_allowlist narrows within the env ceiling, url_allowlist_ceiling); enables admin CRUD and requires doctrine/orm // Default: false
  *     doctrine?: array{
  *         table_prefix?: scalar|Param|null, // Optional prefix for the qr_code_profile table (e.g. nowo_ → nowo_qr_code_profile) // Default: ""
  *         entity_manager?: scalar|Param|null, // Since 1.12.0: entity manager that maps QrCodeProfileConfig (e.g. a dedicated manager in a DDD host). The entity is mapped on it only, the admin reads and writes through it, and the bundle resets (when closed) and clears stale profile rows only in this manager, never in a host manager. The build fails when it does not exist. null: the default manager, as before. // Default: null
@@ -515,17 +517,17 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     web_ui?: array{
  *         layout_template?: scalar|Param|null, // Layout the admin pages extend (REQ-UI-003). Null (default) = nowo_ui_kit.layouts.admin. A 1.x layout without the UiKit canonical blocks is wrapped in a deprecated bridge. // Default: null
- *         templates?: array<string, scalar|Param|null>,
+ *         templates?: array<scalar|Param|null>,
  *         css_framework?: "bootstrap"|"bootstrap4"|"bootstrap5"|"tabler"|"tailwind"|"foundation"|"custom"|"none"|Param, // Deprecated: The "nowo_qr_code.web_ui.css_framework" option is deprecated, set "nowo_ui_kit.css_framework" instead (REQ-UI-003). // Deprecated since 1.11: the CSS stack is inherited from nowo_ui_kit.css_framework (copied there when the host did not set it). // Default: null
  *         list_page_size?: int|Param, // Profiles per page on the admin list (?page=N) (REQ-PERF-001). // Default: 50
  *     },
  *     conflict_response?: array{ // 1.15 (REQ-RUNTIME-003): answer of a lock conflict (deadlock, lock wait timeout, serialization failure) on the profile admin (use_database_config). Unset: nowo-tech/transaction-doctrine's conflict_response when that bundle is registered, else 409 with Retry-After 1.
- *         status?: int|Param, // 409 (default, CONFLICT_001 / CONFLICT_002) or 503. Null: follow transaction-doctrine, else 409. // Default: null
- *         retry_after?: int|Param, // Retry-After seconds of a CONFLICT_001 answer. Null: follow transaction-doctrine, else 1. // Default: null
+ *         status?: int|Param|null, // 409 (default, CONFLICT_001 / CONFLICT_002) or 503. Null: follow transaction-doctrine, else 409. // Default: null
+ *         retry_after?: int|Param|null, // Retry-After seconds of a CONFLICT_001 answer. Null: follow transaction-doctrine, else 1. // Default: null
  *         commit_tracking?: "bundle"|"all"|"off"|Param, // Commits counted for CONFLICT_002 when nowo-tech/transaction-doctrine's commit_detection is off: bundle (default, the connection of the bundle's entity manager only), all (every Doctrine connection) or off (no middleware; only the failure itself and transaction-doctrine's request mark decide). With commit_detection on, transaction-doctrine's ledger is reused and the bundle adds no middleware. // Default: "bundle"
  *     },
  *     default_profile?: scalar|Param|null, // Profile used when no explicit profile is passed to the service / Twig helpers // Default: "default"
- *     profiles?: array<string, array{ // Default: {"default":{"size":300,"margin":10,"error_correction":"high","url_allowlist":[]}}
+ *     profiles?: array<array{ // Default: {"default":{"size":300,"margin":10,"error_correction":"high","url_allowlist":[]}}
  *         size?: int|Param, // QR code size in pixels // Default: 300
  *         margin?: int|Param, // QR code quiet zone margin in pixels // Default: 10
  *         error_correction?: "low"|"medium"|"quartile"|"high"|Param, // QR error correction level: low, medium, quartile, high // Default: "high"
@@ -538,9 +540,9 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     icon_set?: "bootstrap-icons"|"tabler-icons"|"ux_icon"|"svg_inline"|"none"|Param, // Icon rendering: bootstrap-icons|tabler-icons|ux_icon|svg_inline|none. // Default: "bootstrap-icons"
  *     row_actions_display?: "icon"|"text"|"icon_text"|Param, // Table/list row actions: icon (glyph only) | text (label only) | icon_text (both). // Default: "icon"
  *     row_actions_confirm?: "inline"|"native"|"dialog"|Param, // confirm_message of 1.x row_actions POST hashes (2.22, REQ-UI-003): inline = onsubmit="return confirm(…)" (default, unchanged markup); native | dialog = no inline handler, the confirm-submit Stimulus peer asks (window.confirm or the kit <dialog>). native / dialog need the confirm-submit peer registered. // Default: "inline"
- *     action_icons?: array<string, scalar|Param|null>,
- *     action_variants?: array<string, scalar|Param|null>,
- *     panel_path_rewrites?: array<string, scalar|Param|null>,
+ *     action_icons?: array<scalar|Param|null>,
+ *     action_variants?: array<scalar|Param|null>,
+ *     panel_path_rewrites?: array<scalar|Param|null>,
  *     release_check?: array{ // Optional GitHub release-version checker (footer dialog + JSON endpoint). Off by default.
  *         enabled?: bool|Param, // Register the checker service + controller. Also import @NowoUiKitBundle/Resources/config/routes/release_check.yaml. Since 2.33 also a container parameter or "%env(bool:…)%" (false at runtime = the check is skipped and the endpoint answers 404). // Default: false
  *         github_repo?: scalar|Param|null, // Public GitHub repository "owner/name" whose releases are compared (e.g. nowo-tech/my-app). // Default: ""
@@ -554,7 +556,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     route_links?: array{ // Route (or route prefix) → link map read by nowo_ui_route_link(), e.g. for the page-edge "manual" tab (partials/_edge_tab.html.twig). A prefix matches the route itself or any route starting with "<prefix>_"; the longest prefix wins.
  *         base_url?: scalar|Param|null, // Prepended to every relative path (paths starting with "/", "//", "http://" or "https://" are used as is). // Default: ""
  *         default_testid?: scalar|Param|null, // testid returned for entries without their own. // Default: null
- *         routes?: array<string, Param|string|array{ // Default: []
+ *         routes?: array<Param|string|array{ // Default: []
  *             path?: scalar|Param|null,
  *             testid?: scalar|Param|null, // Default: null
  *         }>,
@@ -583,7 +585,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             border_strength?: "subtle"|"medium"|"strong"|Param, // Default: "medium"
  *             footer_fixed?: bool|Param, // Default: false
  *         },
- *         presets?: array<string, array{ // Default: []
+ *         presets?: array<array{ // Default: []
  *             mode?: "light"|"dark"|Param, // Default: "light"
  *             light?: array{
  *                 accent?: scalar|Param|null,
@@ -606,7 +608,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         }>,
  *         builtin_presets?: list<scalar|Param|null>,
  *         kit_tokens?: bool|Param, // Emit the --nowo-ui-* tokens. False = only the token_aliases are written. // Default: true
- *         token_aliases?: array<string, list<scalar|Param|null>>,
+ *         token_aliases?: array<list<scalar|Param|null>>,
  *         selectors?: array{ // Selectors of the three emitted blocks.
  *             root?: scalar|Param|null, // Default: ":root"
  *             light?: scalar|Param|null, // Default: ":root, [data-theme=\"light\"]"
@@ -639,11 +641,11 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  *     theme?: array{ // Global theme (REQ-UI-003): semantic slot classes / attributes, partial overrides and --nowo-ui-* tokens, configured once for every bundle.
  *         framework_defaults?: bool|Param, // false = slots print the semantic nowo-ui-* class and the host classes only (no UiKit framework defaults such as btn / badge / card). Per slot: classes.<slot>: {value: …, framework_defaults: false}. // Default: true
- *         classes?: array<string, mixed>,
- *         attributes?: array<string, array<string, mixed>>,
- *         partials?: array<string, scalar|Param|null>,
- *         tokens?: array<string, mixed>,
- *         tokens_dark?: array<string, mixed>,
+ *         classes?: array<mixed>,
+ *         attributes?: array<array<mixed>>,
+ *         partials?: array<scalar|Param|null>,
+ *         tokens?: array<mixed>,
+ *         tokens_dark?: array<mixed>,
  *         confirm_message_in_header?: bool|Param, // Confirm dialogs and the full-page confirm render the message inside the header, under the title (hosts whose dialog header is title + message). View\Confirm::messageInHeader wins when set. // Default: false
  *         popover_menus?: bool|Param, // 2.4: menu / kebab / row-action menus render their panel as a native [popover] (browser top layer: never clipped by table scrollers or cards; nowo-ui-popover.js places it). The partial option `popover` wins. // Default: false
  *         context_menus?: bool|Param, // 2.54: kebab / row-action menus also open as the context menu of the row or card around them (right-click, the ContextMenu key, Shift+F10, long press on touch), with the same items. Loads the opt-in context-menu runtime through the scripts partial. The partial option `context_menu` wins; data-nowo-ui-context-menu="off" opts a row out. // Default: false
@@ -659,23 +661,23 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             shortcut?: scalar|Param|null, // Key that toggles level 1 on pages with a toggle (never while typing, with a modifier pressed or with a dialog / menu open); e.g. F or Alt+Shift+F. null or false: no shortcut. // Default: "F"
  *             fullscreen?: bool|Param, // Offer level 2 (the browser fullscreen on the shell, from the focus bar or a fullscreen toggle). Unsupported or refused by the browser: level 1 stays. // Default: true
  *         },
- *         bundles?: array<string, array{ // Default: []
+ *         bundles?: array<array{ // Default: []
  *             framework_defaults?: bool|Param, // Override of theme.framework_defaults for this bundle (unset = inherit).
- *             classes?: array<string, mixed>,
- *             attributes?: array<string, array<string, mixed>>,
- *             partials?: array<string, scalar|Param|null>,
- *             tokens?: array<string, mixed>,
- *             tokens_dark?: array<string, mixed>,
- *             pages?: array<string, array{ // Default: []
+ *             classes?: array<mixed>,
+ *             attributes?: array<array<mixed>>,
+ *             partials?: array<scalar|Param|null>,
+ *             tokens?: array<mixed>,
+ *             tokens_dark?: array<mixed>,
+ *             pages?: array<array{ // Default: []
  *                 framework_defaults?: bool|Param, // Override of theme.framework_defaults for this page type (unset = inherit).
- *                 classes?: array<string, mixed>,
- *                 attributes?: array<string, array<string, mixed>>,
+ *                 classes?: array<mixed>,
+ *                 attributes?: array<array<mixed>>,
  *             }>,
  *         }>,
- *         pages?: array<string, array{ // Default: []
+ *         pages?: array<array{ // Default: []
  *             framework_defaults?: bool|Param, // Override of theme.framework_defaults for this page type (unset = inherit).
- *             classes?: array<string, mixed>,
- *             attributes?: array<string, array<string, mixed>>,
+ *             classes?: array<mixed>,
+ *             attributes?: array<array<mixed>>,
  *             header_actions_in_filters?: bool|Param, // list only: render the page-header actions at the end of the filter row instead of the page header (ListPage::headerActionsInFilters wins when set; unset = false).
  *             filters?: array{ // list only (2.30): host options of the list scaffold filters (page/_list_filters.html.twig). Unset = the 2.29 output.
  *                 display?: null|"text"|"icon"|"icon_text"|Param, // Default display of the apply / clear / extra filter buttons (ListPage::filtersDisplay and Action::display win; set, the plain clear link follows it too). null = the 2.29 behaviour. // Default: null
@@ -703,10 +705,10 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         translation_domain?: scalar|Param|null, // Domain of the page texts (e.g. messages). Keys missing there fall back to UiKit's own NowoUiKitBundle error.* texts. // Default: "NowoUiKitBundle"
  *         translation_prefix?: scalar|Param|null, // Key prefix: <prefix>.<code>.title|lead|hint|image_alt, <prefix>.generic.*, <prefix>.home|retry|back|retry_after|auto_retry|skip_to_content. // Default: "error"
  *         home_path?: scalar|Param|null, // Href of the "Back to home" button. // Default: "/"
- *         illustrations?: array<string, Param|string|array{ // Default: []
+ *         illustrations?: array<Param|string|array{ // Default: []
  *             path?: scalar|Param|null,
- *             width?: int|Param, // Default: null
- *             height?: int|Param, // Default: null
+ *             width?: int|Param|null, // Default: null
+ *             height?: int|Param|null, // Default: null
  *             webp?: bool|Param|null, // Default: null
  *             extension?: scalar|Param|null, // Default: null
  *         }>,
@@ -720,7 +722,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         auto_retry_seconds?: int|Param, // A 5xx on GET reloads itself after this many seconds (REQ-ERROR-001 item 10; 0 = never). Never on POST. // Default: 600
  *         theme_storage?: scalar|Param|null, // localStorage key of the theme (data-nowo-ui-theme-storage on <html> and the toggle), e.g. the host's beacon-theme. // Default: "nowo-ui-theme"
  *         theme_toggle?: bool|Param, // Render the light / dark toggle in the top controls. // Default: true
- *         html_attributes?: array<string, mixed>,
+ *         html_attributes?: array<mixed>,
  *     },
  *     shell?: array{ // Signed-in app shell (2.6, @NowoUiKit/shell/_open|_close|_shell|_burger.html.twig; Twig global nowo_ui_kit_shell).
  *         kit_styles?: bool|Param, // Add the kit shell classes (nowo-ui-shell, nowo-ui-header, nowo-ui-aside…) painted by nowo-ui.css and driven by nowo-ui-shell.js. false: only the app_* slot classes (host shell CSS / JS). // Default: true
@@ -739,7 +741,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     },
  * }
  * @psalm-type NowoFormKitConfig = array{
- *     type_map?: array<string, scalar|Param|null>,
+ *     type_map?: array<scalar|Param|null>,
  *     default_profile?: scalar|Param|null, // Name of the profile to use when no profile is specified (key in profiles) // Default: "default"
  *     convention_requires_translation?: bool|Param, // Global default for profiles.<name>.convention_requires_translation: only apply auto help / placeholder convention keys that exist in the translator catalogue. Requires a translator implementing TranslatorBagInterface (no effect otherwise). Default: false. // Default: false
  *     css_framework?: scalar|Param|null, // CSS framework for CssClassUtilities (column merge + class ordering): bootstrap, tailwind, foundation, none. // Default: "bootstrap"
@@ -761,35 +763,35 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     twig?: array{ // Twig helpers shipped by the bundle (registered only when twig/twig is installed).
  *         csrf_action_form?: bool|Param, // When true (default), registers the csrf_action_form() Twig function (CSRF-only single-action POST forms). Set false if the host keeps its own function with that name. // Default: true
  *     },
- *     profiles?: array<string, array{ // Default: []
+ *     profiles?: array<array{ // Default: []
  *         alias?: scalar|Param|null, // Alias for this profile (e.g. for reference in form types)
  *         translation_domain?: scalar|Param|null, // Default: "messages"
  *         auto_placeholder?: bool|Param, // When true (default), unset placeholders become {form}.{field}.placeholder translation keys. Set false for kits that only set explicit labels. // Default: true
  *         auto_help?: bool|Param, // When true (default), unset help becomes {form}.{field}.help translation keys. Set false to avoid raw missing-help keys in the UI. // Default: true
  *         convention_requires_translation?: bool|Param|null, // When true, the auto help / placeholder convention keys are only applied if the key exists in the translator catalogue (current locale + fallbacks) for the field's translation domain. Never affects labels. Null (default) inherits the root convention_requires_translation. // Default: null
  *         required_label_suffix?: scalar|Param|null, // Appended to the label when the field is required (e.g. " *"). Empty or null to disable. // Default: null
- *         help_attr?: array<string, scalar|Param|null>,
+ *         help_attr?: array<scalar|Param|null>,
  *         css_framework?: scalar|Param|null, // CSS framework of this profile's form theme chrome (2.13; static_blocks checkbox_row): bootstrap adds form-check / form-check-input / form-check-label and the mb-3 row fallback. Null (default) = the root css_framework. // Default: null
  *         help_modal?: array{ // Default help modal configuration (used when the field option "help_modal" is enabled).
  *             framework?: scalar|Param|null, // Modal framework to use when opening from frontend. // Default: "bootstrap5"
  *             icon_html?: scalar|Param|null, // HTML snippet inserted next to the label to trigger the help modal (fallback when ux_icon is not used or UX Icons is unavailable). // Default: "<span class=\"nowo-help-modal-icon\" aria-hidden=\"true\">?</span>"
  *             ux_icon?: scalar|Param|null, // Optional. Symfony UX Icons name (e.g. lucide:circle-help). Requires symfony/ux-icons; when set and IconRendererInterface is available, overrides icon_html. // Default: null
- *             ux_icon_attributes?: array<string, scalar|Param|null>,
+ *             ux_icon_attributes?: array<scalar|Param|null>,
  *             trigger_class?: scalar|Param|null, // CSS classes for the clickable trigger wrapper (after label text and required suffix). Default: circle button style. // Default: "nowo-help-modal-trigger nowo-help-modal-trigger--circle"
  *         },
  *         defaults?: array{
- *             attr?: array<string, scalar|Param|null>,
- *             row_attr?: array<string, scalar|Param|null>,
- *             help_attr?: array<string, scalar|Param|null>,
+ *             attr?: array<scalar|Param|null>,
+ *             row_attr?: array<scalar|Param|null>,
+ *             help_attr?: array<scalar|Param|null>,
  *             label?: scalar|Param|null, // Default label for every field (e.g. false to suppress). When set, overrides the {form}.{field}.label convention.
  *             placeholder?: scalar|Param|null, // Default placeholder for every field (e.g. false to suppress). When set, overrides auto_placeholder convention.
  *             help?: scalar|Param|null, // Default help for every field (e.g. false to suppress). When set, overrides auto_help convention.
  *             required?: bool|Param, // Default required flag for every field. Overridable via field_types, by_form, or PHP options.
  *         },
- *         field_types?: array<string, array{ // Default: []
- *             attr?: array<string, scalar|Param|null>,
- *             row_attr?: array<string, scalar|Param|null>,
- *             help_attr?: array<string, scalar|Param|null>,
+ *         field_types?: array<array{ // Default: []
+ *             attr?: array<scalar|Param|null>,
+ *             row_attr?: array<scalar|Param|null>,
+ *             help_attr?: array<scalar|Param|null>,
  *             label?: scalar|Param|null,
  *             placeholder?: scalar|Param|null,
  *             help?: scalar|Param|null,
@@ -798,20 +800,20 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             constraints?: list<mixed>,
  *         }>,
  *         constraint_message_convention?: bool|Param, // When true, constraints without an explicit "message" get key {form_snake}.{field_snake}.constraints.{ConstraintName} (put translations in the validators catalog). Default: false. // Default: false
- *         by_form?: array<string, array{ // Default: []
+ *         by_form?: array<array{ // Default: []
  *             defaults?: array{
- *                 attr?: array<string, scalar|Param|null>,
- *                 row_attr?: array<string, scalar|Param|null>,
- *                 help_attr?: array<string, scalar|Param|null>,
+ *                 attr?: array<scalar|Param|null>,
+ *                 row_attr?: array<scalar|Param|null>,
+ *                 help_attr?: array<scalar|Param|null>,
  *                 label?: scalar|Param|null, // Default label for every field (e.g. false to suppress). When set, overrides the {form}.{field}.label convention.
  *                 placeholder?: scalar|Param|null, // Default placeholder for every field (e.g. false to suppress). When set, overrides auto_placeholder convention.
  *                 help?: scalar|Param|null, // Default help for every field (e.g. false to suppress). When set, overrides auto_help convention.
  *                 required?: bool|Param, // Default required flag for every field. Overridable via field_types, by_form, or PHP options.
  *             },
- *             fields?: array<string, array{ // Default: []
- *                 attr?: array<string, scalar|Param|null>,
- *                 row_attr?: array<string, scalar|Param|null>,
- *                 help_attr?: array<string, scalar|Param|null>,
+ *             fields?: array<array{ // Default: []
+ *                 attr?: array<scalar|Param|null>,
+ *                 row_attr?: array<scalar|Param|null>,
+ *                 help_attr?: array<scalar|Param|null>,
  *                 label?: scalar|Param|null,
  *                 placeholder?: scalar|Param|null,
  *                 help?: scalar|Param|null,
@@ -827,22 +829,22 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         framework?: scalar|Param|null, // Default: "bootstrap5"
  *         icon_html?: scalar|Param|null, // Default: "<span class=\"nowo-help-modal-icon\" aria-hidden=\"true\">?</span>"
  *         ux_icon?: scalar|Param|null, // Default: null
- *         ux_icon_attributes?: array<string, scalar|Param|null>,
+ *         ux_icon_attributes?: array<scalar|Param|null>,
  *         trigger_class?: scalar|Param|null, // Default: "nowo-help-modal-trigger nowo-help-modal-trigger--circle"
  *     },
  *     defaults?: array{
- *         attr?: array<string, scalar|Param|null>,
- *         row_attr?: array<string, scalar|Param|null>,
- *         help_attr?: array<string, scalar|Param|null>,
+ *         attr?: array<scalar|Param|null>,
+ *         row_attr?: array<scalar|Param|null>,
+ *         help_attr?: array<scalar|Param|null>,
  *         label?: scalar|Param|null, // Default label for every field (e.g. false to suppress). When set, overrides the {form}.{field}.label convention.
  *         placeholder?: scalar|Param|null, // Default placeholder for every field (e.g. false to suppress). When set, overrides auto_placeholder convention.
  *         help?: scalar|Param|null, // Default help for every field (e.g. false to suppress). When set, overrides auto_help convention.
  *         required?: bool|Param, // Default required flag for every field. Overridable via field_types, by_form, or PHP options.
  *     },
- *     field_types?: array<string, array{ // Default: []
- *         attr?: array<string, scalar|Param|null>,
- *         row_attr?: array<string, scalar|Param|null>,
- *         help_attr?: array<string, scalar|Param|null>,
+ *     field_types?: array<array{ // Default: []
+ *         attr?: array<scalar|Param|null>,
+ *         row_attr?: array<scalar|Param|null>,
+ *         help_attr?: array<scalar|Param|null>,
  *         label?: scalar|Param|null,
  *         placeholder?: scalar|Param|null,
  *         help?: scalar|Param|null,
@@ -851,20 +853,20 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         constraints?: list<mixed>,
  *     }>,
  *     constraint_message_convention?: bool|Param, // (Legacy) Used when profiles is not set // Default: false
- *     by_form?: array<string, array{ // Default: []
+ *     by_form?: array<array{ // Default: []
  *         defaults?: array{
- *             attr?: array<string, scalar|Param|null>,
- *             row_attr?: array<string, scalar|Param|null>,
- *             help_attr?: array<string, scalar|Param|null>,
+ *             attr?: array<scalar|Param|null>,
+ *             row_attr?: array<scalar|Param|null>,
+ *             help_attr?: array<scalar|Param|null>,
  *             label?: scalar|Param|null, // Default label for every field (e.g. false to suppress). When set, overrides the {form}.{field}.label convention.
  *             placeholder?: scalar|Param|null, // Default placeholder for every field (e.g. false to suppress). When set, overrides auto_placeholder convention.
  *             help?: scalar|Param|null, // Default help for every field (e.g. false to suppress). When set, overrides auto_help convention.
  *             required?: bool|Param, // Default required flag for every field. Overridable via field_types, by_form, or PHP options.
  *         },
- *         fields?: array<string, array{ // Default: []
- *             attr?: array<string, scalar|Param|null>,
- *             row_attr?: array<string, scalar|Param|null>,
- *             help_attr?: array<string, scalar|Param|null>,
+ *         fields?: array<array{ // Default: []
+ *             attr?: array<scalar|Param|null>,
+ *             row_attr?: array<scalar|Param|null>,
+ *             help_attr?: array<scalar|Param|null>,
  *             label?: scalar|Param|null,
  *             placeholder?: scalar|Param|null,
  *             help?: scalar|Param|null,
@@ -911,11 +913,11 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  * @psalm-type DoctrineConfig = array{
  *     dbal?: array{
  *         default_connection?: scalar|Param|null,
- *         types?: array<string, Param|string|array{ // Default: []
+ *         types?: array<Param|string|array{ // Default: []
  *             class?: scalar|Param|null,
  *         }>,
- *         driver_schemes?: array<string, scalar|Param|null>,
- *         connections?: array<string, array{ // Default: []
+ *         driver_schemes?: array<scalar|Param|null>,
+ *         connections?: array<array{ // Default: []
  *             url?: scalar|Param|null, // A URL with connection information; any parameter value parsed from this string will override explicitly set parameters
  *             dbname?: scalar|Param|null,
  *             host?: scalar|Param|null, // Defaults to "localhost" at runtime.
@@ -956,12 +958,12 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             driver_class?: scalar|Param|null,
  *             wrapper_class?: scalar|Param|null,
  *             keep_replica?: bool|Param,
- *             options?: array<string, mixed>,
- *             mapping_types?: array<string, scalar|Param|null>,
- *             default_table_options?: array<string, scalar|Param|null>,
+ *             options?: array<mixed>,
+ *             mapping_types?: array<scalar|Param|null>,
+ *             default_table_options?: array<scalar|Param|null>,
  *             schema_manager_factory?: scalar|Param|null, // Default: "doctrine.dbal.default_schema_manager_factory"
  *             result_cache?: scalar|Param|null,
- *             replicas?: array<string, array{ // Default: []
+ *             replicas?: array<array{ // Default: []
  *                 url?: scalar|Param|null, // A URL with connection information; any parameter value parsed from this string will override explicitly set parameters
  *                 dbname?: scalar|Param|null,
  *                 host?: scalar|Param|null, // Defaults to "localhost" at runtime.
@@ -1004,7 +1006,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *             auto_mapping?: bool|Param, // Deprecated: The "doctrine.orm.controller_resolver.auto_mapping.auto_mapping" option is deprecated and will be removed in DoctrineBundle 4.0, as it only accepts `false` since 3.0. // Set to true to enable using route placeholders as lookup criteria when the primary key doesn't match the argument name // Default: false
  *             evict_cache?: bool|Param, // Set to true to fetch the entity from the database instead of using the cache, if any // Default: false
  *         },
- *         entity_managers?: array<string, array{ // Default: []
+ *         entity_managers?: array<array{ // Default: []
  *             query_cache_driver?: Param|string|array{
  *                 type?: scalar|Param|null, // Default: null
  *                 id?: scalar|Param|null,
@@ -1021,8 +1023,8 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 pool?: scalar|Param|null,
  *             },
  *             entity_listeners?: array{
- *                 entities?: array<string, array{ // Default: []
- *                     listeners?: array<string, array{ // Default: []
+ *                 entities?: array<array{ // Default: []
+ *                     listeners?: array<array{ // Default: []
  *                         events?: list<array{ // Default: []
  *                             type?: scalar|Param|null,
  *                             method?: scalar|Param|null, // Default: null
@@ -1054,7 +1056,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 region_lifetime?: scalar|Param|null, // Default: 3600
  *                 enabled?: bool|Param, // Default: true
  *                 factory?: scalar|Param|null,
- *                 regions?: array<string, array{ // Default: []
+ *                 regions?: array<array{ // Default: []
  *                     cache_driver?: Param|string|array{
  *                         type?: scalar|Param|null, // Default: null
  *                         id?: scalar|Param|null,
@@ -1067,13 +1069,13 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                     service?: scalar|Param|null,
  *                     name?: scalar|Param|null,
  *                 }>,
- *                 loggers?: array<string, array{ // Default: []
+ *                 loggers?: array<array{ // Default: []
  *                     name?: scalar|Param|null,
  *                     service?: scalar|Param|null,
  *                 }>,
  *             },
- *             hydrators?: array<string, scalar|Param|null>,
- *             mappings?: array<string, Param|bool|string|array{ // Default: []
+ *             hydrators?: array<scalar|Param|null>,
+ *             mappings?: array<Param|bool|string|array{ // Default: []
  *                 mapping?: scalar|Param|null, // Default: true
  *                 type?: scalar|Param|null,
  *                 dir?: scalar|Param|null,
@@ -1082,19 +1084,19 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *                 is_bundle?: bool|Param,
  *             }>,
  *             dql?: array{
- *                 string_functions?: array<string, scalar|Param|null>,
- *                 numeric_functions?: array<string, scalar|Param|null>,
- *                 datetime_functions?: array<string, scalar|Param|null>,
+ *                 string_functions?: array<scalar|Param|null>,
+ *                 numeric_functions?: array<scalar|Param|null>,
+ *                 datetime_functions?: array<scalar|Param|null>,
  *             },
- *             filters?: array<string, Param|string|array{ // Default: []
+ *             filters?: array<Param|string|array{ // Default: []
  *                 class?: scalar|Param|null,
  *                 enabled?: bool|Param, // Default: false
- *                 parameters?: array<string, mixed>,
+ *                 parameters?: array<mixed>,
  *                 ...<string, mixed>
  *             }>,
- *             identity_generation_preferences?: array<string, scalar|Param|null>,
+ *             identity_generation_preferences?: array<scalar|Param|null>,
  *         }>,
- *         resolve_target_entities?: array<string, scalar|Param|null>,
+ *         resolve_target_entities?: array<scalar|Param|null>,
  *         ...<string, mixed>
  *     },
  * }

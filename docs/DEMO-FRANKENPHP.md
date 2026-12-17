@@ -22,6 +22,7 @@ This bundle is **FrankenPHP worker mode friendly**, including the strict case wh
 - [Start the demo in development](#start-the-demo-in-development)
 - [Start the demo in production mode](#start-the-demo-in-production-mode)
 - [Troubleshooting](#troubleshooting)
+- [Database (REQ-DEMO-011)](#database-req-demo-011)
 - [What the demo shows](#what-the-demo-shows)
 
 ## Demo smoke (REQ-TEST-011)
@@ -84,15 +85,19 @@ the demo renders the YAML profiles and the admin routes are not imported.
 | Port already in use | Change `PORT` in `demo/symfony8/.env` (default **8012**) and run `make -C demo/symfony8 up` again. |
 | Blank QR / `gd` errors | The demo image ships PHP **8.5** + **gd**; rebuild it with `make -C demo/symfony8 build` after Dockerfile changes. |
 | `composer install` fails with curl error 6 | Docker/WSL DNS issue; the compose file pins public DNS servers — retry, or check the host network. |
-| Admin pages fail with a missing `qr_code_profile` table | The entrypoint creates the SQLite table and seeds it (`bin/console app:demo:setup`, idempotent) once `vendor/` exists; run it by hand (`docker compose -f demo/symfony8/docker-compose.yml exec php php bin/console app:demo:setup`) or recreate the container. Delete `demo/symfony8/var/data/` to start from the seed again. |
+| Admin pages fail with a missing `qr_code_profile` table | The entrypoint creates the MySQL table and seeds it (`bin/console app:demo:setup`, idempotent) once `vendor/` exists; run it by hand (`docker compose -f demo/symfony8/docker-compose.yml exec php php bin/console app:demo:setup`) or recreate the container. Run `docker compose -f demo/symfony8/docker-compose.yml down -v` to drop the `db_data` volume and start from the seed again. |
 | Bundle changes not picked up | Run `make -C demo/symfony8 update-bundle` (re-syncs the mounted bundle, autoload and cache). |
+
+## Database (REQ-DEMO-011)
+
+The database-backed profiles admin needs a database, so the demo Compose file defines a `db` service (`mysql:8.4`, data in the `db_data` volume). It publishes no host port (REQ-DEMO-006) and the `php` service waits for its healthcheck (`depends_on`). `DATABASE_URL` (`mysql://app:app@db:3306/app?...`) is set in `docker-compose.yml`, `.env.example` and `.env.test`; no SQLite file is used.
 
 ## What the demo shows
 
 - Twig helpers `qr_code_data_uri` / `qr_code_for_url` with profiles `default` and `compact`
 - UX component `<twig:NowoQrCode>`
 - PHP `QrCodeService::createDataUri` / `createDataUriForUrl`
-- Database profiles (`use_database_config`, SQLite under `var/data/`, seeded with six profiles; `default` / `compact`
+- Database profiles (`use_database_config`, MySQL service `db`, seeded with six profiles; `default` / `compact`
   override the YAML ones) and the admin `/admin/qr-code-profiles` on the UiKit page contract (`nowo_ui_kit.layouts.admin`
   = `templates/layouts/admin.html.twig`, Bootstrap 5 form theme): list, create, edit, delete through the confirm
   dialog, YAML import

@@ -22,15 +22,43 @@ services:
       - APP_SECRET=${APP_SECRET:-demo-secret}
       - FRANKENPHP_MODE=${FRANKENPHP_MODE:-worker}
       - PORT=${PORT:-8012}
+      # Override the .env value: the MySQL service of this Compose file (REQ-DEMO-011).
+      - DATABASE_URL=mysql://app:app@db:3306/app?serverVersion=8.4&charset=utf8mb4
     # Mitigate Docker/WSL DNS failures resolving repo.packagist.org (composer curl error 6).
     dns:
       - 8.8.8.8
       - 8.8.4.4
     networks:
       - qr-code-demo-network
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    container_name: qr-code-demo-symfony8-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: app
+      MYSQL_USER: app
+      MYSQL_PASSWORD: app
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uapp", "-papp"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - db_data:/var/lib/mysql
+    # REQ-DEMO-006: no `ports:` — reachable only through the Docker network.
+    expose:
+      - "3306"
+    networks:
+      - qr-code-demo-network
 
 volumes:
   composer-cache:
+    driver: local
+  db_data:
     driver: local
 
 networks:
