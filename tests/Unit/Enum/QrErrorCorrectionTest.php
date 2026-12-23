@@ -11,10 +11,10 @@ final class QrErrorCorrectionTest extends TestCase
 {
     public function testCasesHaveExpectedValues(): void
     {
-        self::assertSame('low', QrErrorCorrection::Low->value);
-        self::assertSame('medium', QrErrorCorrection::Medium->value);
-        self::assertSame('quartile', QrErrorCorrection::Quartile->value);
-        self::assertSame('high', QrErrorCorrection::High->value);
+        self::assertSame(QrErrorCorrection::Low, QrErrorCorrection::from('low'));
+        self::assertSame(QrErrorCorrection::Medium, QrErrorCorrection::from('medium'));
+        self::assertSame(QrErrorCorrection::Quartile, QrErrorCorrection::from('quartile'));
+        self::assertSame(QrErrorCorrection::High, QrErrorCorrection::from('high'));
         self::assertCount(4, QrErrorCorrection::cases());
     }
 }
