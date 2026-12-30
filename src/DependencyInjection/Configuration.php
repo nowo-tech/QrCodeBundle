@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Nowo\QrCodeBundle\DependencyInjection;
 
+use Nowo\QrCodeBundle\Config\QrCodeProfileProviderInterface;
 use Nowo\QrCodeBundle\Enum\CssFramework;
 use Nowo\QrCodeBundle\Enum\QrErrorCorrection;
 use Nowo\QrCodeBundle\Security\UrlAllowlistPattern;
@@ -85,7 +86,7 @@ final class Configuration implements ConfigurationInterface
                     ->end()
                 ->end()
                 ->scalarNode('profile_provider')
-                    ->info('Service id of your Nowo\\QrCodeBundle\\Config\\QrCodeProfileProviderInterface (1.13): its profiles override the YAML ones, without Doctrine; since 1.16 their url_allowlist narrows within the env ceiling (url_allowlist_ceiling). Exclusive with use_database_config.')
+                    ->info('Service id of your ' . QrCodeProfileProviderInterface::class . ' (1.13): its profiles override the YAML ones, without Doctrine; since 1.16 their url_allowlist narrows within the env ceiling (url_allowlist_ceiling). Exclusive with use_database_config.')
                     ->defaultNull()
                 ->end()
                 ->booleanNode('use_database_config')
